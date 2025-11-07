@@ -1,0 +1,16 @@
+apiVersion: v2
+name: wordpress
+description: A Helm chart for WordPress on Kubernetes
+type: application
+version: 1.0.0
+appVersion: "6.4"
+keywords:
+  - wordpress
+  - cms
+  - blog
+maintainers:
+  - name: DevOps Team
+home: https://wordpress.org/
+sources:
+  - https://github.com/WordPress/WordPress
+

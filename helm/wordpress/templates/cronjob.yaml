@@ -1,0 +1,61 @@
+{{- if .Values.wpCron.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "wordpress.fullname" . }}-cron
+  labels:
+    {{- include "wordpress.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.wpCron.schedule | quote }}
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "wordpress.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: cron
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: wp-cron
+            image: "{{ .Values.wpCron.image.repository }}:{{ .Values.wpCron.image.tag }}"
+            command:
+            - /bin/sh
+            - -c
+            - |
+              wp cron event run --due-now --path=/var/www/html || true
+            env:
+            - name: WORDPRESS_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "wordpress.fullname" . }}-secrets
+                  key: db-host
+            - name: WORDPRESS_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "wordpress.fullname" . }}-secrets
+                  key: db-user
+            - name: WORDPRESS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "wordpress.fullname" . }}-secrets
+                  key: db-password
+            - name: WORDPRESS_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "wordpress.fullname" . }}-secrets
+                  key: db-name
+            volumeMounts:
+            - name: wordpress-data
+              mountPath: /var/www/html
+            resources:
+              {{- toYaml .Values.wpCron.resources | nindent 14 }}
+          volumes:
+          - name: wordpress-data
+            persistentVolumeClaim:
+              claimName: {{ include "wordpress.fullname" . }}-pvc
+{{- end }}
+

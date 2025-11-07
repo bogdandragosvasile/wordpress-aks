@@ -1,0 +1,25 @@
+{{- if .Values.configMap.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wordpress.fullname" . }}-config
+  labels:
+    {{- include "wordpress.labels" . | nindent 4 }}
+data:
+  wp-config-extra.php: |
+    <?php
+    {{- range .Values.env }}
+    {{- if eq .name "WORDPRESS_CONFIG_EXTRA" }}
+    {{ .value }}
+    {{- end }}
+    {{- end }}
+    // Additional WordPress configuration
+    define('WP_CACHE', true);
+    define('WP_AUTO_UPDATE_CORE', true);
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_POST_REVISIONS', 5);
+    define('AUTOSAVE_INTERVAL', 300);
+    define('WP_MEMORY_LIMIT', '{{ .Values.wordpress.memoryLimit }}');
+    define('WP_MAX_MEMORY_LIMIT', '512M');
+{{- end }}
+
